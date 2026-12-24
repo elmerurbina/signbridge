@@ -1,11 +1,31 @@
-# Ignore virtual environment
+# Python
 .venv/
 env/
 __pycache__/
+*.pyc
+.pytest_cache/
 
-# Ignore big files
+# Node / Astro
+node_modules/
+dist/
+.astro/
+
+# Big / generated files
 *.pkl
 *.h5
 *.zip
 *.mp4
 *.jpg
+!apps/landing/public/demo/*.mp4
+!apps/landing/public/demo/*.jpg
+
+# ML data: raw captures and downloaded public datasets are re-creatable
+ml/data/raw/
+ml/data/external/
+
+# Django
+apps/api/db.sqlite3
+
+# Web app: MediaPipe runtime + model are copied/downloaded by scripts/prepare-assets.mjs
+apps/web/public/mediapipe/
+tools/brand/preview.png

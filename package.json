@@ -1,0 +1,21 @@
+{
+  "name": "signbridge",
+  "private": true,
+  "description": "SignBridge monorepo: ML pipeline, Django API, web app and landing page",
+  "workspaces": [
+    "apps/landing",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:landing": "npm run dev -w apps/landing",
+    "build:landing": "npm run build -w apps/landing",
+    "dev:web": "npm run dev -w apps/web",
+    "build:web": "npm run build -w apps/web",
+    "ml:train": "cd ml && python -m signbridge_ml.train",
+    "ml:test": "cd ml && python -m pytest -q",
+    "ml:export": "cd ml && python -m signbridge_ml.export_web",
+    "test:web": "npm test -w apps/web",
+    "ml:export-browser": "cd ml && python -m signbridge_ml.export_browser",
+    "demo:publish": "python tools/demo-video/publish.py"
+  }
+}

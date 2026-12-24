@@ -1,0 +1,9 @@
+[project]
+name = "signbridge-ml"
+version = "2.0.0"
+description = "SignBridge hand-sign recognition: capture, dataset, training and inference"
+requires-python = ">=3.10,<3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

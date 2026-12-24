@@ -1,0 +1,68 @@
+---
+// Animated hand skeleton built from *real* medoid samples of the training data.
+import data from "../data/model.json";
+interface Props { liveLabel: string }
+const { liveLabel } = Astro.props;
+const S = 260, PAD = 20;
+const proj = (p: number[]) => [PAD + p[0] * (S - 2 * PAD), PAD + (1 - p[1]) * (S - 2 * PAD)];
+// label + confidence are the trained model's real output on each sample
+const hands = data.hands.map((h) => ({ label: h.predicted, conf: h.confidence, pts: h.points.map(proj) }));
+const first = hands[0];
+const pct = (c: number) => `${Math.round(c * 100)}%`;
+---
+<div class="relative mx-auto aspect-square w-full max-w-[420px]" data-hands={JSON.stringify(hands)} id="hand-viz">
+  <div class="absolute inset-6 rounded-[2.5rem] bg-gradient-to-br from-sky-100 via-sky-50 to-white shadow-[0_30px_80px_-30px_rgba(11,37,69,0.35)]"></div>
+  <svg viewBox={`0 0 ${S} ${S}`} class="relative size-full p-10" role="img" aria-label="Hand landmarks being tracked">
+    <g stroke="#0b2545" stroke-width="2.2" stroke-linecap="round" opacity="0.85">
+      {data.connections.map(([a, b], i) => (
+        <line data-a={a} data-b={b} x1={first.pts[a][0]} y1={first.pts[a][1]} x2={first.pts[b][0]} y2={first.pts[b][1]} />
+      ))}
+    </g>
+    <g>
+      {first.pts.map((p, i) => (
+        <circle data-p={i} cx={p[0]} cy={p[1]} r={[4, 8, 12, 16, 20].includes(i) ? 5 : 3.6}
+          fill={[4, 8, 12, 16, 20].includes(i) ? "#ffb703" : "#ffffff"} stroke="#0b2545" stroke-width="1.6" />
+      ))}
+    </g>
+  </svg>
+  <div class="absolute -bottom-2 left-1/2 w-60 -translate-x-1/2 rounded-2xl border border-ink/10 bg-white/95 px-4 py-3 shadow-lg sm:left-auto sm:right-0 sm:translate-x-0">
+    <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-ink-soft">
+      <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-mint opacity-70"></span><span class="relative inline-flex size-2 rounded-full bg-mint"></span></span>
+      {liveLabel}
+    </div>
+    <div class="mt-1 flex items-baseline justify-between">
+      <span id="hand-label" class="font-mono text-2xl font-bold">{first.label}</span>
+      <span id="hand-conf" class="font-mono text-sm text-ink-soft">{pct(first.conf)}</span>
+    </div>
+    <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/10"><div id="hand-bar" class="h-full rounded-full bg-mint transition-[width] duration-700" style={`width:${pct(first.conf)}`}></div></div>
+  </div>
+</div>
+<script>
+  const root = document.getElementById("hand-viz")!;
+  const hands = JSON.parse(root.dataset.hands!) as { label: string; conf: number; pts: number[][] }[];
+  const lines = Array.from(root.querySelectorAll<SVGLineElement>("line"));
+  const dots = Array.from(root.querySelectorAll<SVGCircleElement>("circle"));
+  const edges = lines.map((l) => [Number(l.dataset.a), Number(l.dataset.b)]);
+  const label = document.getElementById("hand-label")!, conf = document.getElementById("hand-conf")!, bar = document.getElementById("hand-bar") as HTMLElement;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = hands[0].pts.map((p) => [...p]), idx = 0;
+  const draw = (pts: number[][]) => {
+    dots.forEach((d, i) => { d.setAttribute("cx", String(pts[i][0])); d.setAttribute("cy", String(pts[i][1])); });
+    lines.forEach((l, i) => { const [a, b] = edges[i]; l.setAttribute("x1", String(pts[a][0])); l.setAttribute("y1", String(pts[a][1])); l.setAttribute("x2", String(pts[b][0])); l.setAttribute("y2", String(pts[b][1])); });
+  };
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const step = () => {
+    idx = (idx + 1) % hands.length;
+    const from = cur.map((p) => [...p]), to = hands[idx].pts, t0 = performance.now(), D = 900;
+    bar.style.width = "18%"; conf.textContent = "…";
+    const tick = (now: number) => {
+      const k = ease(Math.min(1, (now - t0) / D));
+      cur = from.map((p, i) => [p[0] + (to[i][0] - p[0]) * k, p[1] + (to[i][1] - p[1]) * k]);
+      draw(cur);
+      if (k < 1) requestAnimationFrame(tick);
+      else { label.textContent = hands[idx].label; const c = hands[idx].conf; conf.textContent = Math.round(c * 100) + "%"; bar.style.width = c * 100 + "%"; }
+    };
+    requestAnimationFrame(tick);
+  };
+  if (!reduce && hands.length > 1) setInterval(step, 2600);
+</script>
