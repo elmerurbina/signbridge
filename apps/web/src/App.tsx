@@ -42,7 +42,7 @@ export default function App() {
     return (
       <main className="grid h-full place-items-center p-6">
         <div className="w-full max-w-xl text-center">
-          <img src="/logo.svg" alt="" className="mx-auto size-24 rounded-[1.6rem] ring-1 ring-white/15" />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="mx-auto size-24 rounded-[1.6rem] ring-1 ring-white/15" />
           <h1 className="mt-6 text-4xl font-bold tracking-tight">SignBridge</h1>
           <p className="mt-3 text-lg text-white/70">Una conversación en tiempo real entre una persona que usa lengua de señas y una persona que habla.</p>
           <ol className="mx-auto mt-8 max-w-md space-y-3 text-left text-white/80">
@@ -173,7 +173,7 @@ function Conversation({ model, tracker, stream }: { model: SignMLP; tracker: Han
     <div className="flex h-full flex-col">
       <header className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3">
         <div className="flex items-center gap-3">
-          <img src="/logo.svg" alt="" className="size-9 rounded-[0.6rem] ring-1 ring-white/15" />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="size-9 rounded-[0.6rem] ring-1 ring-white/15" />
           <span className="text-lg font-bold">SignBridge</span>
           <span className="hidden rounded-full bg-white/10 px-2.5 py-0.5 text-xs text-white/70 sm:inline">Conversación en vivo</span>
         </div>

@@ -140,7 +140,7 @@ cd ml && python -m pytest -q
 
 # JavaScript: web app and landing page (from the repository root)
 npm install
-npm run dev:web                   # http://localhost:3000
+npm run dev:web                   # http://localhost:3000/app/
 npm run dev:landing               # http://localhost:4321
 npm run test:web
 ```
@@ -196,3 +196,18 @@ I'd rather state these plainly than hide them:
 ## Author
 
 **Elmer Urbina**, developer from Nicaragua · [GitHub](https://github.com/elmerurbina)
+
+## Deploying to Vercel
+
+[`vercel.json`](vercel.json) deploys the repository as one Vercel project with three
+[services](https://vercel.com/docs/services):
+
+| Path | Service | Source |
+|---|---|---|
+| `/` | landing page (Astro) | `apps/landing` |
+| `/app/` | live conversation app (Vite) | `apps/web` |
+| `/api/`, `/admin/` | REST API (Django) | `apps/api` |
+
+Import the repository in Vercel with the root directory left at the repository root. In production, set
+`DJANGO_SECRET_KEY` in the project's environment variables (and optionally `DJANGO_ALLOWED_HOSTS` for a custom
+domain). The API uses a temporary SQLite database on Vercel, since it stores nothing yet.

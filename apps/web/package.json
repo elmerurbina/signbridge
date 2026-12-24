@@ -6,7 +6,7 @@
   "scripts": {
     "assets": "node scripts/prepare-assets.mjs",
     "dev": "npm run assets && vite",
-    "build": "npm run assets && tsc --noEmit && vite build",
+    "build": "npm run assets && tsc --noEmit && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },

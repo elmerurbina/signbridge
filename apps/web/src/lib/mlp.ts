@@ -22,7 +22,7 @@ export class SignMLP {
     this.layers = json.layers.map(({ W, b }) => ({ W: Float32Array.from(W.flat()), b: Float32Array.from(b), nin: W.length, nout: b.length }));
   }
 
-  static async load(url = "/model/signbridge-mlp.json") {
+  static async load(url = `${import.meta.env.BASE_URL}model/signbridge-mlp.json`) {
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Could not load model (${res.status})`);
     return new SignMLP(await res.json());

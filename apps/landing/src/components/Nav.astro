@@ -1,22 +1,22 @@
 ---
-import { content, REPO_URL, type Lang } from "../i18n/content";
+import { content, APP_URL, type Lang } from "../i18n/content";
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = content[lang];
-const links = [["#how", t.nav.how], ["#model", t.nav.model], ["#demo", t.nav.demo], ["#team", t.nav.team], ["#contact", t.nav.contact]];
+const links = [["#how", t.nav.how], ["#impact", t.nav.impact], ["#stack", t.nav.stack], ["#integrations", t.nav.integrations], ["#demo", t.nav.demo]];
 ---
-<header class="sticky top-0 z-40 border-b border-ink/5 bg-paper/80 backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-ink/10 bg-sun/95 backdrop-blur-md">
   <nav class="container-page flex h-16 items-center justify-between gap-6">
-    <a href={lang === "en" ? "/" : "/es/"} class="flex items-center gap-2.5 font-bold tracking-tight">
+    <a href={lang === "en" ? "/" : "/es/"} class="flex items-center gap-2.5 font-extrabold tracking-tight">
       <img src="/logo.svg" alt="" width="36" height="36" class="size-9" />
       <span class="text-lg">SignBridge</span>
     </a>
-    <ul class="hidden items-center gap-7 text-sm font-medium text-ink-soft md:flex">
+    <ul class="hidden items-center gap-8 text-sm font-semibold text-ink/75 lg:flex">
       {links.map(([href, label]) => <li><a href={href} class="transition hover:text-ink">{label}</a></li>)}
     </ul>
     <div class="flex items-center gap-2 text-sm font-semibold">
-      <a href={t.langSwitch.href} hreflang={lang === "en" ? "es" : "en"} class="rounded-full px-3 py-1.5 text-ink-soft transition hover:bg-ink/5 hover:text-ink">{t.langSwitch.label}</a>
-      <a href={REPO_URL} class="rounded-full bg-ink px-4 py-1.5 text-paper transition hover:bg-ink-soft">{t.nav.github}</a>
+      <a href={t.langSwitch.href} hreflang={lang === "en" ? "es" : "en"} class="rounded-full px-3 py-1.5 text-ink/75 transition hover:bg-ink/10 hover:text-ink">{t.langSwitch.label}</a>
+      <a href={APP_URL} class="rounded-full bg-ink px-4 py-2 text-sun transition hover:bg-ink-2">{t.nav.app}</a>
     </div>
   </nav>
 </header>

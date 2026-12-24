@@ -3,10 +3,10 @@ import { FilesetResolver, HandLandmarker, type NormalizedLandmark } from "@media
 export type Landmarks = NormalizedLandmark[];
 
 export async function createHandTracker(): Promise<HandLandmarker> {
-  const fileset = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+  const fileset = await FilesetResolver.forVisionTasks(`${import.meta.env.BASE_URL}mediapipe/wasm`);
   const make = (delegate: "GPU" | "CPU") =>
     HandLandmarker.createFromOptions(fileset, {
-      baseOptions: { modelAssetPath: "/mediapipe/hand_landmarker.task", delegate },
+      baseOptions: { modelAssetPath: `${import.meta.env.BASE_URL}mediapipe/hand_landmarker.task`, delegate },
       runningMode: "VIDEO",
       numHands: 1,
       // GPU scores run lower than CPU for the same frame; 0.5 works for both

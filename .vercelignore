@@ -1,0 +1,8 @@
+# Not needed by any deployed service
+.venv
+ml/data/external
+ml/data/raw
+**/node_modules
+**/dist
+**/.astro
+**/__pycache__

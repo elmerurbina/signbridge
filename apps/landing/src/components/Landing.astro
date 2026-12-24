@@ -1,10 +1,10 @@
 ---
+import { existsSync } from "node:fs";
 import Base from "../layouts/Base.astro";
 import Nav from "./Nav.astro";
 import HandSkeleton from "./HandSkeleton.astro";
 import data from "../data/model.json";
 import { content, REPO_URL, EMAIL, WHATSAPP, APP_URL, type Lang } from "../i18n/content";
-import { existsSync } from "node:fs";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -14,175 +14,213 @@ const signers = data.accuracy.signers ?? data.accuracy.local;
 const baseSigners = data.baseline.signers ?? 0;
 // The demo is a real recording made with the live app (tools/demo-video/publish.py).
 const hasVideo = existsSync(new URL("../../public/demo/signbridge-demo.mp4", import.meta.url));
+
+const integrationIcons = [
+  "M15 10l4.5-2.5v9L15 14M3 7h12v10H3z",                                     // video call
+  "M3 9l9-5 9 5-9 5-9-5Zm4 2.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5",           // school
+  "M12 4v16M4 12h16",                                                         // health
+  "M4 7h16v10H4zM4 11h16",                                                    // service / card
+  "M8 3h8v18H8zM11 18h2",                                                     // mobile
+  "M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12",                                    // developers
+];
 ---
 <Base lang={lang}>
   <Nav lang={lang} />
   <main id="main">
     <!-- HERO -->
-    <section class="relative overflow-hidden">
-      <div aria-hidden="true" class="pointer-events-none absolute -top-40 -right-40 size-[38rem] rounded-full bg-sky/25 blur-3xl"></div>
-      <div class="container-page relative grid items-center gap-14 pt-16 pb-24 lg:grid-cols-[1.1fr_1fr] lg:pt-24">
+    <section class="relative overflow-hidden bg-sun">
+      <div class="container-page grid items-center gap-12 pt-14 pb-20 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-28">
         <div>
-          <p class="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-3 py-1 text-xs font-semibold tracking-wide text-ink-soft">
-            <span class="size-1.5 rounded-full bg-sun"></span>{t.hero.eyebrow}
+          <p class="inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-xs font-semibold tracking-wide text-sun">
+            <span class="size-1.5 rounded-full bg-sky"></span>{t.hero.eyebrow}
           </p>
-          <h1 class="mt-6 text-5xl leading-[1.02] font-extrabold tracking-tight text-balance sm:text-6xl lg:text-7xl">
-            {t.hero.title[0]}<br /><span class="text-ink-soft">{t.hero.title[1]}</span>
+          <h1 class="mt-7 text-5xl leading-[0.98] font-extrabold tracking-tight text-balance sm:text-7xl xl:text-8xl">
+            {t.hero.title[0]}<br /><span class="text-ink/55">{t.hero.title[1]}</span>
           </h1>
-          <p class="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">{t.hero.lead}</p>
-          <div class="mt-9 flex flex-wrap gap-3">
-            <a href="#demo" class="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3.5 font-semibold text-paper shadow-lg shadow-ink/20 transition hover:-translate-y-0.5 hover:bg-ink-soft">
+          <p class="mt-7 max-w-2xl text-lg leading-relaxed text-ink/80 sm:text-xl">{t.hero.lead}</p>
+          <div class="mt-10 flex flex-wrap gap-3">
+            <a href={APP_URL} class="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 font-semibold text-sun shadow-xl shadow-ink/25 transition hover:-translate-y-0.5">
+              {t.hero.ctaApp} →
+            </a>
+            <a href="#demo" class="inline-flex items-center gap-2 rounded-full border-2 border-ink px-7 py-4 font-semibold transition hover:-translate-y-0.5 hover:bg-ink/5">
               <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>{t.hero.ctaDemo}
             </a>
-            <a href={REPO_URL} class="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-6 py-3.5 font-semibold transition hover:-translate-y-0.5 hover:border-ink/40">{t.hero.ctaCode} →</a>
           </div>
-          <dl class="mt-12 grid max-w-md grid-cols-3 gap-6 border-t border-ink/10 pt-6">
-            <div><dt class="sr-only">Accuracy</dt><dd class="font-mono text-2xl font-bold">{pct(signers)}</dd><p class="mt-1 text-xs text-ink-soft">{t.model.unseen}</p></div>
-            <div><dd class="font-mono text-2xl font-bold">{data.classes}</dd><p class="mt-1 text-xs text-ink-soft">{t.model.stats.classes.split(":")[0]}</p></div>
-            <div><dd class="font-mono text-2xl font-bold">{data.sizeMb} MB</dd><p class="mt-1 text-xs text-ink-soft">{t.model.stats.size.split(",")[0]}</p></div>
+          <dl class="mt-14 grid max-w-2xl grid-cols-3 gap-6 border-t-2 border-ink/15 pt-6">
+            {t.hero.facts.map(([v, l]) => (
+              <div><dt class="font-mono text-2xl font-bold sm:text-3xl">{v}</dt><dd class="mt-1 text-sm text-ink/70">{l}</dd></div>
+            ))}
           </dl>
         </div>
         <HandSkeleton liveLabel={t.hero.live} />
       </div>
     </section>
 
-    <!-- TWO WAY -->
-    <section class="bg-ink py-24 text-paper">
+    <!-- IMPACT -->
+    <section id="impact" class="scroll-mt-16 bg-ink py-24 text-paper">
       <div class="container-page">
-        <h2 class="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">{t.twoWay.title}</h2>
-        <div class="mt-12 grid gap-6 md:grid-cols-2">
-          {[{ ...t.twoWay.sign, icon: "M7 11V6a1.5 1.5 0 0 1 3 0v4m0-5.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V11m0-2.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.5 14.6a1.6 1.6 0 0 1 2.5-2L8 13.5" },
-            { ...t.twoWay.voice, icon: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 9a7 7 0 0 1-14 0m7 7v3" }].map((c, i) => (
-            <article class="group rounded-3xl border border-white/10 bg-white/[0.04] p-8 transition hover:bg-white/[0.07]">
-              <div class="flex items-center justify-between">
-                <span class={`rounded-full px-3 py-1 font-mono text-xs font-semibold ${i === 0 ? "bg-sun text-ink" : "bg-sky text-ink"}`}>{c.tag}</span>
-                <svg class="size-9 text-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
-              </div>
-              <h3 class="mt-8 text-2xl font-bold">{c.title}</h3>
-              <p class="mt-3 leading-relaxed text-paper/70">{c.body}</p>
-            </article>
+        <div class="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-end">
+          <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{t.impact.title}</h2>
+          <p class="text-lg leading-relaxed text-paper/70">{t.impact.lead}</p>
+        </div>
+        <div class="mt-14 grid gap-px overflow-hidden rounded-3xl bg-paper/10 sm:grid-cols-3">
+          {t.impact.stats.map((s) => (
+            <div class="bg-ink p-8">
+              <p class="font-mono text-5xl font-bold text-sun sm:text-6xl">{s.v}</p>
+              <p class="mt-3 text-lg">{s.l}</p>
+              <p class="mt-2 text-xs text-paper/45">{s.s}</p>
+            </div>
+          ))}
+        </div>
+        <div class="mt-6 grid gap-4 md:grid-cols-3">
+          {t.impact.points.map((p) => (
+            <div class="rounded-3xl border border-paper/10 p-7">
+              <h3 class="text-xl font-bold text-sun">{p.t}</h3>
+              <p class="mt-2 leading-relaxed text-paper/70">{p.d}</p>
+            </div>
           ))}
         </div>
       </div>
     </section>
 
-    <!-- HOW -->
+    <!-- HOW IT WORKS -->
     <section id="how" class="scroll-mt-16 py-24">
       <div class="container-page">
-        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">{t.how.title}</h2>
-        <p class="mt-4 max-w-2xl text-lg text-ink-soft">{t.how.lead}</p>
-        <ol class="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{t.how.title}</h2>
+        <p class="mt-4 max-w-3xl text-lg text-ink-soft">{t.how.lead}</p>
+        <div class="mt-12 grid gap-5 md:grid-cols-2">
+          {[{ ...t.how.sign, bg: "bg-sun", icon: "M7 11V6a1.5 1.5 0 0 1 3 0v4m0-5.5V4a1.5 1.5 0 0 1 3 0v6m0-4.5a1.5 1.5 0 0 1 3 0V11m0-2.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.2a6 6 0 0 1-4.6-2.2L4.5 14.6a1.6 1.6 0 0 1 2.5-2L8 13.5" },
+            { ...t.how.voice, bg: "bg-sky", icon: "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Zm7 9a7 7 0 0 1-14 0m7 7v3" }].map((c) => (
+            <article class={`rounded-3xl ${c.bg} p-9`}>
+              <svg class="size-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={c.icon} /></svg>
+              <h3 class="mt-8 font-mono text-xl font-bold">{c.tag}</h3>
+              <p class="mt-3 max-w-xl text-lg leading-relaxed text-ink/80">{c.body}</p>
+            </article>
+          ))}
+        </div>
+        <h3 class="mt-20 text-sm font-bold tracking-widest text-ink-soft uppercase">{t.how.stepsTitle}</h3>
+        <ol class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {t.how.steps.map((s, i) => (
-            <li class="relative rounded-2xl border border-ink/10 bg-white p-6">
-              <span class="font-mono text-sm font-bold text-[#2b7fb0]">0{i + 1}</span>
-              <h3 class="mt-3 text-lg font-bold">{s.t}</h3>
+            <li class="rounded-3xl border border-ink/10 bg-white p-7">
+              <span class="grid size-10 place-items-center rounded-xl bg-sun font-mono text-sm font-bold">0{i + 1}</span>
+              <h4 class="mt-5 text-lg font-bold">{s.t}</h4>
               <p class="mt-2 text-sm leading-relaxed text-ink-soft">{s.d}</p>
-              {i < t.how.steps.length - 1 && <span aria-hidden="true" class="absolute top-1/2 -right-3 z-10 hidden size-6 -translate-y-1/2 place-items-center rounded-full bg-paper text-ink-soft lg:grid">→</span>}
             </li>
           ))}
         </ol>
       </div>
     </section>
 
-    <!-- MODEL -->
-    <section id="model" class="scroll-mt-16 bg-sky-50 py-24">
-      <div class="container-page grid gap-14 lg:grid-cols-2">
-        <div>
-          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">{t.model.title}</h2>
-          <p class="mt-5 text-lg leading-relaxed text-ink-soft">{t.model.lead}</p>
-          <div class="mt-10 rounded-3xl bg-white p-7 shadow-sm">
-            <p class="text-sm font-semibold text-ink-soft">{t.model.unseen}</p>
-            {[{ name: t.model.before, v: baseSigners, cls: "bg-ink/25" }, { name: t.model.after, v: signers, cls: "bg-mint" }].map((r) => (
-              <div class="mt-5">
-                <div class="flex justify-between text-sm font-semibold"><span>{r.name}</span><span class="font-mono">{pct(r.v)}</span></div>
-                <div class="mt-2 h-3 overflow-hidden rounded-full bg-ink/5"><div class={`h-full rounded-full ${r.cls}`} style={`width:${(r.v * 100).toFixed(1)}%`}></div></div>
-              </div>
-            ))}
-            <p class="mt-5 text-xs leading-relaxed text-ink-soft">{t.model.note}</p>
-          </div>
-        </div>
-        <div class="grid content-start gap-4 sm:grid-cols-2">
-          {[[pct(signers), t.model.stats.signers], [pct(data.accuracy.local), t.model.stats.local], [String(data.classes), t.model.stats.classes], [`${data.sizeMb} MB`, `${t.model.stats.size} ${data.legacySizeMb} MB`]].map(([v, l]) => (
-            <div class="rounded-3xl bg-white p-7 shadow-sm">
-              <p class="font-mono text-4xl font-bold tracking-tight">{v}</p>
-              <p class="mt-2 text-sm text-ink-soft">{l}</p>
+    <!-- TECHNOLOGY -->
+    <section id="stack" class="scroll-mt-16 bg-sun-50 py-24">
+      <div class="container-page">
+        <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{t.stack.title}</h2>
+        <p class="mt-4 max-w-3xl text-lg text-ink-soft">{t.stack.lead}</p>
+        <div class="mt-12 grid gap-5 lg:grid-cols-3">
+          {t.stack.groups.map((g) => (
+            <div class="rounded-3xl bg-white p-8 shadow-sm">
+              <h3 class="text-sm font-bold tracking-widest text-sun-600 uppercase">{g.t}</h3>
+              <ul class="mt-5 space-y-5">
+                {g.items.map(([name, desc]) => (
+                  <li>
+                    <p class="font-bold">{name}</p>
+                    <p class="mt-1 text-sm leading-relaxed text-ink-soft">{desc}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))}
-          <div class="rounded-3xl bg-ink p-7 text-paper sm:col-span-2">
-            <p class="text-sm font-semibold text-sky">{t.model.dataset}</p>
-            <p class="mt-2 text-sm leading-relaxed text-paper/75">{t.model.datasetBody}</p>
-            <ul class="mt-4 flex flex-wrap gap-1.5">
-              {data.mergedLetters.map((l) => <li class="grid size-8 place-items-center rounded-lg bg-white/10 font-mono text-sm font-bold">{l}</li>)}
-            </ul>
-            <p class="mt-4 font-mono text-xs text-paper/60">{data.localSamples.toLocaleString()} local + {data.publicSamples.toLocaleString()} public samples · sid220/asl-now-fingerspelling (MIT)</p>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-[1.3fr_1fr]">
+          <div class="rounded-3xl bg-ink p-8 text-paper">
+            <h3 class="text-2xl font-bold">{t.stack.model.title}</h3>
+            <p class="mt-2 text-paper/70">{t.stack.model.body}</p>
+            <p class="mt-7 text-sm font-semibold text-paper/60">{t.stack.model.unseen}</p>
+            {[{ name: t.stack.model.before, v: baseSigners, cls: "bg-paper/30" }, { name: t.stack.model.after, v: signers, cls: "bg-sun" }].map((r) => (
+              <div class="mt-4">
+                <div class="flex justify-between text-sm font-semibold"><span>{r.name}</span><span class="font-mono">{pct(r.v)}</span></div>
+                <div class="mt-2 h-3 overflow-hidden rounded-full bg-paper/10"><div class={`h-full rounded-full ${r.cls}`} style={`width:${(r.v * 100).toFixed(1)}%`}></div></div>
+              </div>
+            ))}
+            <p class="mt-6 text-xs leading-relaxed text-paper/50">{t.stack.model.note}</p>
           </div>
+          <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <div class="rounded-3xl bg-white p-8 shadow-sm">
+              <p class="font-mono text-4xl font-bold">{pct(data.accuracy.local)}</p>
+              <p class="mt-2 text-sm text-ink-soft">{t.stack.model.cards.local}</p>
+            </div>
+            <div class="rounded-3xl bg-white p-8 shadow-sm">
+              <p class="font-mono text-4xl font-bold">{data.sizeMb} MB</p>
+              <p class="mt-2 text-sm text-ink-soft">{t.stack.model.cards.size} {data.legacySizeMb} MB</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section id="integrations" class="scroll-mt-16 py-24">
+      <div class="container-page">
+        <h2 class="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">{t.integrations.title}</h2>
+        <p class="mt-4 max-w-3xl text-lg text-ink-soft">{t.integrations.lead}</p>
+        <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {t.integrations.items.map((it, i) => (
+            <article class={`flex flex-col rounded-3xl p-8 ${i === 0 ? "bg-ink text-paper md:col-span-2 xl:col-span-1" : "border border-ink/10 bg-white"}`}>
+              <div class="flex items-start justify-between gap-4">
+                <span class={`grid size-12 place-items-center rounded-2xl ${i === 0 ? "bg-sun text-ink" : "bg-sun-100"}`}>
+                  <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={integrationIcons[i]} /></svg>
+                </span>
+                <span class={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${i === 0 ? "bg-paper/10 text-paper/70" : "bg-ink/5 text-ink-soft"}`}>{t.integrations.badge}</span>
+              </div>
+              <h3 class="mt-7 text-xl font-bold">{it.t}</h3>
+              <p class={`mt-2 leading-relaxed ${i === 0 ? "text-paper/70" : "text-ink-soft"}`}>{it.d}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
 
     <!-- DEMO -->
-    <section id="demo" class="scroll-mt-16 py-24">
+    <section id="demo" class="scroll-mt-16 bg-sun-50 py-24">
       <div class="container-page">
-        <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">{t.demo.title}</h2>
+        <h2 class="text-4xl font-extrabold tracking-tight sm:text-5xl">{t.demo.title}</h2>
         <p class="mt-4 text-lg text-ink-soft">{t.demo.lead}</p>
         {hasVideo ? (
-          <div class="mt-10 overflow-hidden rounded-3xl border border-ink/10 bg-ink shadow-2xl shadow-ink/20">
+          <div class="mt-10 overflow-hidden rounded-3xl bg-ink shadow-2xl shadow-ink/20">
             <video class="aspect-video w-full" controls preload="metadata" poster="/demo/poster.jpg" playsinline>
               <source src="/demo/signbridge-demo.mp4" type="video/mp4" />
             </video>
           </div>
         ) : null}
-        <div class="mt-6 flex flex-col items-start justify-between gap-6 rounded-3xl bg-ink p-8 text-paper sm:flex-row sm:items-center">
+        <div class="mt-6 flex flex-col items-start justify-between gap-6 rounded-3xl bg-sun p-8 sm:flex-row sm:items-center sm:p-10">
           <div>
-            <p class="text-xl font-bold">{t.demo.tryTitle}</p>
-            <p class="mt-1 text-paper/70">{t.demo.tryBody}</p>
+            <p class="text-2xl font-extrabold">{t.demo.tryTitle}</p>
+            <p class="mt-1 text-ink/75">{t.demo.tryBody}</p>
           </div>
-          <a href={APP_URL} class="shrink-0 rounded-full bg-sun px-6 py-3.5 font-semibold text-ink transition hover:-translate-y-0.5">{t.demo.tryCta} →</a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT -->
-    <section id="team" class="scroll-mt-16 bg-white py-24">
-      <div class="container-page grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:items-center">
-        <div class="max-w-2xl">
-          <h2 class="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{t.story.title}</h2>
-          {t.story.body.map((p) => <p class="mt-5 text-lg leading-relaxed text-ink-soft">{p}</p>)}
-        </div>
-        <div class="rounded-3xl border border-ink/10 bg-paper p-8">
-          <div class="flex items-center gap-4">
-            <span class="grid size-16 place-items-center rounded-2xl bg-ink font-mono text-xl font-bold text-paper" aria-hidden="true">EU</span>
-            <div>
-              <p class="text-xl font-bold">{t.story.author}</p>
-              <p class="text-ink-soft">{t.story.role}</p>
-            </div>
-          </div>
-          <div class="mt-6 flex flex-wrap gap-2 text-sm font-semibold">
-            <a href="https://github.com/elmerurbina" class="rounded-full bg-ink px-4 py-2 text-paper transition hover:bg-ink-soft">{t.story.githubLabel}</a>
-            <a href="#contact" class="rounded-full border border-ink/15 px-4 py-2 transition hover:border-ink/40">{t.nav.contact}</a>
-          </div>
+          <a href={APP_URL} class="shrink-0 rounded-full bg-ink px-7 py-4 font-semibold text-sun transition hover:-translate-y-0.5">{t.demo.tryCta} →</a>
         </div>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="scroll-mt-16 py-24">
-      <div class="container-page">
-        <div class="relative overflow-hidden rounded-[2.5rem] bg-ink px-8 py-16 text-center text-paper sm:px-16">
-          <div aria-hidden="true" class="absolute -bottom-24 left-1/2 size-96 -translate-x-1/2 rounded-full bg-sky/30 blur-3xl"></div>
-          <h2 class="relative text-4xl font-extrabold tracking-tight sm:text-5xl">{t.contact.title}</h2>
-          <p class="relative mx-auto mt-4 max-w-xl text-lg text-paper/75">{t.contact.lead}</p>
-          <div class="relative mt-9 flex flex-wrap justify-center gap-3">
-            <a href={`mailto:${EMAIL}`} class="rounded-full bg-sun px-6 py-3.5 font-semibold text-ink transition hover:-translate-y-0.5">{t.contact.email}</a>
-            <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" class="rounded-full border border-white/25 px-6 py-3.5 font-semibold transition hover:-translate-y-0.5 hover:bg-white/10">{t.contact.whatsapp}</a>
-          </div>
+    <section id="contact" class="scroll-mt-16 bg-ink py-24 text-paper">
+      <div class="container-page grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div>
+          <h2 class="text-4xl font-extrabold tracking-tight text-balance sm:text-6xl">{t.contact.title}</h2>
+          <p class="mt-5 max-w-2xl text-lg text-paper/70">{t.contact.lead}</p>
+        </div>
+        <div class="flex flex-wrap gap-3 lg:justify-end">
+          <a href={`mailto:${EMAIL}`} class="rounded-full bg-sun px-7 py-4 font-semibold text-ink transition hover:-translate-y-0.5">{t.contact.email}</a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" class="rounded-full border border-paper/25 px-7 py-4 font-semibold transition hover:-translate-y-0.5 hover:bg-paper/10">{t.contact.whatsapp}</a>
+          <a href={REPO_URL} class="rounded-full border border-paper/25 px-7 py-4 font-semibold transition hover:-translate-y-0.5 hover:bg-paper/10">{t.contact.code}</a>
         </div>
       </div>
     </section>
   </main>
-  <footer class="border-t border-ink/10 py-10">
-    <div class="container-page flex flex-col items-center justify-between gap-3 text-sm text-ink-soft sm:flex-row">
-      <p>© {new Date().getFullYear()} {t.footer.rights}</p>
+  <footer class="bg-ink pb-10 text-paper/50">
+    <div class="container-page flex flex-col items-center justify-between gap-3 border-t border-paper/10 pt-8 text-sm sm:flex-row">
+      <p class="flex items-center gap-2"><img src="/logo.svg" alt="" width="20" height="20" class="size-5" />© {new Date().getFullYear()} {t.footer.rights}</p>
       <p class="font-mono">#ForTheLoveOfCode</p>
     </div>
   </footer>
