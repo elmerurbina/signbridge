@@ -3,6 +3,7 @@ export type Lang = "en" | "es";
 export const REPO_URL = "https://github.com/elmerurbina/signbridge";
 export const EMAIL = "elmerurbina570@gmail.com";
 export const WHATSAPP = "https://wa.me/50577966272";
+export const DEMO_VIDEO_URL = "https://youtu.be/rr9yke9TE0k";
 /** The live conversation app: served at /app/ by the same Vercel project (vercel.json). */
 export const APP_URL: string =
   import.meta.env.PUBLIC_APP_URL ?? (import.meta.env.DEV ? "http://localhost:3000/app/" : "/app/");

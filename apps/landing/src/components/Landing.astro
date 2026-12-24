@@ -4,7 +4,7 @@ import Base from "../layouts/Base.astro";
 import Nav from "./Nav.astro";
 import HandSkeleton from "./HandSkeleton.astro";
 import data from "../data/model.json";
-import { content, REPO_URL, EMAIL, WHATSAPP, APP_URL, type Lang } from "../i18n/content";
+import { content, REPO_URL, EMAIL, WHATSAPP, APP_URL, DEMO_VIDEO_URL, type Lang } from "../i18n/content";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -42,7 +42,7 @@ const integrationIcons = [
             <a href={APP_URL} class="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-4 font-semibold text-sun shadow-xl shadow-ink/25 transition hover:-translate-y-0.5">
               {t.hero.ctaApp} →
             </a>
-            <a href="#demo" class="inline-flex items-center gap-2 rounded-full border-2 border-ink px-7 py-4 font-semibold transition hover:-translate-y-0.5 hover:bg-ink/5">
+            <a href={DEMO_VIDEO_URL} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full border-2 border-ink px-7 py-4 font-semibold transition hover:-translate-y-0.5 hover:bg-ink/5">
               <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>{t.hero.ctaDemo}
             </a>
           </div>
