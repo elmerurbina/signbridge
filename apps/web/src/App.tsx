@@ -6,6 +6,7 @@ import { SignPlayer } from "./components/SignPlayer";
 import { DEMO_SCRIPT } from "./demoScript";
 import { createHandTracker } from "./lib/handTracker";
 import { SignMLP } from "./lib/mlp";
+import { VirtualSigner } from "./lib/virtualSigner";
 import { DemoRecorder, MAX_DEMO_SECONDS } from "./lib/recorder";
 import { Listener, speak, speechRecognitionSupported } from "./lib/speech";
 import { composeMessage, labelText, textToSigns, type SignToken } from "./lib/vocabulary";
@@ -13,6 +14,8 @@ import { composeMessage, labelText, textToSigns, type SignToken } from "./lib/vo
 interface Message { id: number; from: "signer" | "speaker"; text: string; signs?: SignToken[]; tokens?: string[]; at: Date }
 
 const AUTO_SEND_MS = 2200; // send the signed message after the hand has been down this long
+// ?virtual: a drawn signer replaces the camera (demos, or trying the app without a webcam)
+const VIRTUAL = new URLSearchParams(location.search).has("virtual");
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 export default function App() {
@@ -21,14 +24,20 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [camError, setCamError] = useState<string | null>(null);
+  const [virtual, setVirtual] = useState<VirtualSigner | null>(null);
 
   useEffect(() => {
-    Promise.all([SignMLP.load(), createHandTracker()])
+    Promise.all([SignMLP.load(), VIRTUAL ? null : createHandTracker()])
       .then(([m, t]) => { setModel(m); setTracker(t); })
       .catch((e) => setLoadError(String(e?.message ?? e)));
   }, []);
 
   const start = async () => {
+    if (VIRTUAL) {
+      const v = new VirtualSigner();
+      setVirtual(v); setTracker(v.tracker); setStream(v.stream);
+      return;
+    }
     try {
       setCamError(null);
       setStream(await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio: false }));
@@ -37,7 +46,7 @@ export default function App() {
     }
   };
 
-  const ready = model && tracker;
+  const ready = model && (tracker || VIRTUAL);
   if (!stream || !ready) {
     return (
       <main className="grid h-full place-items-center p-6">
@@ -60,10 +69,10 @@ export default function App() {
       </main>
     );
   }
-  return <Conversation model={model} tracker={tracker} stream={stream} />;
+  return <Conversation model={model!} tracker={tracker!} stream={stream} virtual={virtual} />;
 }
 
-function Conversation({ model, tracker, stream }: { model: SignMLP; tracker: HandLandmarker; stream: MediaStream }) {
+function Conversation({ model, tracker, stream, virtual }: { model: SignMLP; tracker: HandLandmarker; stream: MediaStream; virtual: VirtualSigner | null }) {
   const known = useMemo(() => { const s = knownShapes(); return new Set(model.classes.filter((c) => s.has(c))); }, [model]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState<string[]>([]);
@@ -125,11 +134,14 @@ function Conversation({ model, tracker, stream }: { model: SignMLP; tracker: Han
   };
   useEffect(() => () => listener.current?.stop(), []);
 
-  // Development only: lets automated checks inject speech without a microphone.
+  // Automation hooks (development, or virtual-signer demos): inject speech and drive the signer.
   useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    (window as any).__signbridge = { hear: onFinal, sign: onCommit, send: sendDraft };
-  }, [onFinal, onCommit, sendDraft]);
+    if (!import.meta.env.DEV && !virtual) return;
+    (window as any).__signbridge = {
+      hear: onFinal, sign: onCommit, send: sendDraft, interim: setInterim, listening: setListening,
+      perform: (labels: string[]) => virtual?.perform(labels),
+    };
+  }, [onFinal, onCommit, sendDraft, virtual]);
 
   // ---- recording the demo ----
   const toggleRecord = async () => {
@@ -200,6 +212,9 @@ function Conversation({ model, tracker, stream }: { model: SignMLP; tracker: Han
           <RoleTag color="bg-sun" title="Persona sorda" subtitle="Hace señas a la cámara" />
           <div className="min-h-0 flex-1">
             <CameraPanel tracker={tracker} model={model} stream={stream} onCommit={onCommit} onHandChange={setHandVisible}>
+              {virtual && (
+                <span className="absolute top-14 left-3 rounded-full bg-sun px-3 py-1 text-xs font-semibold text-ink">Firmante virtual</span>
+              )}
               {forSigner.tokens.length > 0 && (
                 <div className="absolute top-4 right-4 rounded-3xl bg-ink/90 p-4 shadow-2xl backdrop-blur">
                   <p className="mb-2 text-center text-[11px] font-semibold uppercase tracking-widest text-sky">Te dicen</p>

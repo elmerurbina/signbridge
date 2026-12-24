@@ -16,6 +16,10 @@
     "ml:export": "cd ml && python -m signbridge_ml.export_web",
     "test:web": "npm test -w apps/web",
     "ml:export-browser": "cd ml && python -m signbridge_ml.export_browser",
-    "demo:publish": "python tools/demo-video/publish.py"
+    "demo:publish": "python tools/demo-video/publish.py",
+    "demo:record": "node tools/demo-video/record.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
   }
 }

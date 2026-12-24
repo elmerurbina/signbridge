@@ -117,7 +117,7 @@ const en = {
   },
   demo: {
     title: "See it in action",
-    lead: "A real conversation, recorded live with the app: one person signs, the other speaks.",
+    lead: "The real app, running live. A virtual signer and synthetic voices hold a conversation, and every sign is recognised by the model in the browser.",
     tryTitle: "Try a conversation yourself",
     tryBody: "Runs in your browser. The sign model never leaves your device. Use Chrome or Edge for speech.",
     tryCta: "Open the live app",
@@ -243,7 +243,7 @@ const es: typeof en = {
   },
   demo: {
     title: "Míralo en acción",
-    lead: "Una conversación real, grabada en vivo con la app: una persona hace señas y la otra habla.",
+    lead: "La app real, funcionando en vivo. Un firmante virtual y voces sintéticas conversan, y el modelo reconoce cada seña en el navegador.",
     tryTitle: "Prueba una conversación",
     tryBody: "Funciona en tu navegador. El modelo de señas nunca sale de tu dispositivo. Usa Chrome o Edge para la voz.",
     tryCta: "Abrir la app en vivo",

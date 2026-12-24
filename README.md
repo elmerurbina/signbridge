@@ -161,14 +161,24 @@ Run inside `ml/`:
 Useful training options: `--public off|compatible|all` and `--min-agreement 0.6`, which control how much public
 data is merged. `--models mlp extra_trees random_forest` limits which models are compared.
 
-### Recording a demo
+### Recording the demo video
 
-The web app can record a real conversation: screen, microphone and the app's voice.
+The demo is produced automatically, with no person on camera:
 
-1. Press **Iniciar conversación**, then open **Guion** for a 90-second scripted first meeting.
-2. Press **Grabar demo**, share the tab with its audio, and perform the script. Recording stops at 1:55.
-3. Publish the recording to the landing page:
-   `python tools/demo-video/publish.py path/to/signbridge-demo.mp4 --start 2`
+```bash
+npm run dev:web        # keep running in another terminal
+npm run demo:record    # writes apps/landing/public/demo/signbridge-demo.mp4 and poster.jpg
+```
+
+[`record.mjs`](tools/demo-video/record.mjs) opens the app in Microsoft Edge with `?virtual`. A virtual signer
+([`virtualSigner.ts`](apps/web/src/lib/virtualSigner.ts)) performs real sign shapes from the training data, and
+the model, recogniser, chat, read-aloud and voice-to-sign all run live. Windows neural voices (Pablo, Laura;
+[`tts.ps1`](tools/demo-video/tts.ps1)) speak the lines offline. The one scripted input is speech recognition:
+the hearing person's lines are delivered to the app as the browser's recogniser would. The virtual signer skips
+MediaPipe hand tracking, since it already knows where its landmarks are.
+
+`/app/?virtual` also lets anyone try the app without a webcam. To record a real conversation instead, use the
+app's **Grabar demo** button and `python tools/demo-video/publish.py path/to/video.mp4`.
 
 ## Limitations
 
